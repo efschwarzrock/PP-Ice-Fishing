@@ -1,0 +1,29 @@
+run 
+
+PS C:\Users\eschw\OneDrive\Desktop\HTMLCode\IceFish> npx serve
+
+TODO
+ - fish, pearch and trout
+ - update fish.js to randomly catch fish
+ - update rotations of drill/tip up interaction/set other configs
+
+
+
+ NTH
+  - move SwimSection
+  - put crosshair code somewhere better
+  - set up tipup
+  - scoop
+  - hook minnow
+  - support resizing and auto updating font size and walking constants and threejs canvas
+  - base hook set on time
+  - reel in tiredness mechanic(better to click the line, to slowly release tension, than just let it go)
+
+
+State Diagram
+
+main -> Settings, Drilling, WalkingForward, ReelIn
+Settings -> main
+Drilling -> settings, main
+WalkingForward -> Settings, Drilling, ReelIn, Main
+ReelIn -> Settings, main

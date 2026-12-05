@@ -1,0 +1,45 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Three.js 101</title>
+  <!--  Simple reset to delete the margins  -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.4.1/lib/p5.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <!--  Our code  -->
+  <script type="module" src="Sketch.js"></script>
+  <script type="module" src="MapRender/IntroLakeRender.js"></script>
+  <script src="MapRender/Cracks.js"></script>
+  <script type="module" src="Drill/Drill.js"></script>
+  <script type="module" src="TipUps/TipUps.js"></script>
+  <script src="TipUps/TipUpUtil.js"></script>
+  <script src="Fish/Fish.js"></script>
+  <script src="Fish/FishSpecies/BaseFish.js"></script>
+  <script src="Fish/FishSpecies/Bass.js"></script>
+  <script src="Fish/FishSpecies/Perch.js"></script>
+  <script src="Fish/FishSpecies/Trout.js"></script>
+  <script src="ReelingIn/ReelingInUi.js"></script>
+  <script src="ReelingIn/FishCaught.js"></script>
+  <script src="GlobalVariables.js"></script>
+  <script type="module" src="UserInput.js"></script>
+  <script type="module" src="CameraControls/CameraControlsInit.js"></script>
+  <script src="CameraControls/CameraControlsUtil.js"></script>
+  <script src="Walking/Walking.js"></script>
+  <script src="FiveSketchInit.js"></script>
+  <script src="SettingsUi/DrawInstructions.js"></script>
+  <script src="SettingsUi/InstructionsLogic.js"></script>
+  <script type="module" src="GameState/GameStateLogicThree.js"></script>
+  <script src="GameState/GameStateLogicFive.js"></script>
+
+</body>
+</html>
