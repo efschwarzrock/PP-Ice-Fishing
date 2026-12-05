@@ -1,4 +1,4 @@
-import * as GameStateLogic from '/GameState/GameStateLogicThree.js'
+import * as GameStateLogic from './GameState/GameStateLogicThree.js'
 
 export function initUserInput(){
     // Set up user input

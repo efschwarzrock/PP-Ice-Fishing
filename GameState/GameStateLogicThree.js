@@ -1,7 +1,7 @@
-import * as IntroLakeRender from '/MapRender/IntroLakeRender.js';
-import * as Drill from '/Drill/Drill.js';
-import * as CameraControls from '/CameraControls/CameraControlsInit.js'
-import * as UserInput from '/UserInput.js'
+import * as IntroLakeRender from '../MapRender/IntroLakeRender.js';
+import * as Drill from '../Drill/Drill.js';
+import * as CameraControls from '../CameraControls/CameraControlsInit.js'
+import * as UserInput from '../UserInput.js'
 import * as TipUps from '../TipUps/TipUps.js'
 
 export function renderGameStateThree(){

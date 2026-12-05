@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import * as TipUps from '../TipUps/TipUps.js'
-import * as GameStateLogic from '/GameState/GameStateLogicThree.js'
+import * as TipUps from './TipUps/TipUps.js'
+import * as GameStateLogic from './GameState/GameStateLogicThree.js'
 
 function init(){
     // Create an empty scene
