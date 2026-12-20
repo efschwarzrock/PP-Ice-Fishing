@@ -1,29 +1,22 @@
 run 
 
-PS C:\Users\eschw\OneDrive\Desktop\HTMLCode\IceFish> npx serve
+PS C:\Users\eschw\OneDrive\Desktop\HTMLCode\PP-Ice-Fishing> npx serve
+
+https://efschwarzrock.github.io/PP-Ice-Fishing/IceFishing.html
 
 TODO
- - fish, pearch and trout
- - update fish.js to randomly catch fish
- - update rotations of drill/tip up interaction/set other configs
-
+ - exponetial tension back off, so you can see what a fish is doing if there is little tension on the line
 
 
  NTH
+  - auger???
   - move SwimSection
   - put crosshair code somewhere better
-  - set up tipup
-  - scoop
-  - hook minnow
   - support resizing and auto updating font size and walking constants and threejs canvas
   - base hook set on time
   - reel in tiredness mechanic(better to click the line, to slowly release tension, than just let it go)
+  - Ice shards move
+  - Ice shards repopulate slower when almost out
+  - 
 
 
-State Diagram
-
-main -> Settings, Drilling, WalkingForward, ReelIn
-Settings -> main
-Drilling -> settings, main
-WalkingForward -> Settings, Drilling, ReelIn, Main
-ReelIn -> Settings, main

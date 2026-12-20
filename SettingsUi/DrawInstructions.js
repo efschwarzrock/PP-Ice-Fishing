@@ -68,6 +68,27 @@ function drawReelingInstructions(){
     textSize(fontSize);
     text('Tension',  window.innerWidth*.91, 3.7*fontSize);
     text('Set the hook and pull the fish in, but mind the tension', window.innerWidth/2-10*fontSize, fontSize*1.2);
+    text('Space to hold line', window.innerWidth/2-2*fontSize, fontSize*2.4);
+}
+
+function drawHookingInstructions(){
+    if(isInstructionsOff){
+        return;
+    }
+    fill('#ffffff');
+    textSize(fontSize);
+    text('Hook up through the center band, do not let the hook tip slip out',  window.innerWidth*.3, 2.7*fontSize);
+    text('O to exit early', window.innerWidth/2-2*fontSize, fontSize*4.4);
+}
+
+function drawHookingInstructions(){
+    if(isInstructionsOff){
+        return;
+    }
+    fill('#ffffff');
+    textSize(fontSize);
+    text('Click to scoop',  window.innerWidth/2-2*fontSize, 2.7*fontSize);
+    text('O to exit early', window.innerWidth/2-2*fontSize, fontSize*4.4);
 }
 
 function drawSettingsMenu(){

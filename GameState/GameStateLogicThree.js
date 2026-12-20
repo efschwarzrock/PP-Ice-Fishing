@@ -3,6 +3,7 @@ import * as Drill from '../Drill/Drill.js';
 import * as CameraControls from '../CameraControls/CameraControlsInit.js'
 import * as UserInput from '../UserInput.js'
 import * as TipUps from '../TipUps/TipUps.js'
+import * as SetUpTipUps from '../TipUps/SetUpTipUps.js'
 
 export function renderGameStateThree(){
     switch(gameState){
@@ -17,6 +18,9 @@ export function renderGameStateThree(){
             break;
         case "settings":
             animateSettings();
+            break;
+        case "setUpTipUp":
+            SetUpTipUps.moveSetUpTipUp()
             break;
     }
 }
@@ -37,12 +41,8 @@ export function handleChangeGameState(){
         case "settings":
             TipUps.reinitTipUps();
             break;
-        case "fishCaught":
-            // TODO move this to a method(acctually, not having the flag reset might be good)
-            reinitTipUp(tipUpReelingIn);
-            // move the flag back
-            TipUps.moveFlag(tipUpReelingIn, tipUpReelingIn.flagAngle);
-            tipUpReelingIn = null;
+        case "setUpTipUp":
+            SetUpTipUps.finalizeSetUpTipUp();
             break;
     }
 
@@ -62,7 +62,13 @@ export function handleChangeGameState(){
         case "reelIn":
             initReelIn();
             break;
+        case "setUpTipUp":
+            SetUpTipUps.initializeSetUpTipUp();
+            break;
     }
+
+    //check tipup being setup
+    TipUps.checkHolesBeingSetUp();
 }
 
 export function handleClickGameState(){
@@ -88,6 +94,15 @@ export function handleClickGameState(){
             break;
         case "reelIn":
             handleReelClick();
+            break;
+        case "hookMinnow":
+            tryOpenSettings();
+            break;
+        case "setUpTipUp":
+            tryOpenSettings();
+            break;
+        case "scooping":
+            tryOpenSettings();
             break;
     }
 }

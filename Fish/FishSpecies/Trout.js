@@ -13,9 +13,9 @@ class Trout extends BaseFish {
   }
 
   generateLength(){
-    let numRands = 4;
+    let numRands = 3;
     let average = 13;
-    let range = 4;
+    let range = 8;
     let sumRand = 0;
     for(let i = 0; i < numRands; i++){
       sumRand += Math.random();

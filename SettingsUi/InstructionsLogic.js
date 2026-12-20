@@ -64,7 +64,11 @@ function handleBiteSettingsMove(){
         biteX = maxLineX;
     }
     let biteXPercent = (biteX-minLineX)/(maxLineX-minLineX);
+
     biteChanceScale = (-1/(5*biteXPercent - 5))-0.2;
+    if(biteXPercent == 1){
+        biteChanceScale = 1000000
+    }
 }
 
 function handleDebugSettingsMove(){

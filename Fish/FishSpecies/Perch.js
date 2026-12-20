@@ -6,15 +6,15 @@ class Perch extends BaseFish {
   constructor() {
     super();
     this.lengthIn = this.generateLength();
-    this.weightOz = Math.floor(((Math.random()/2)-0.25)*this.lengthIn*.8 + this.lengthIn*.8);
+    this.weightOz = Math.floor(((Math.random())-0.5)*this.lengthIn*.8 + this.lengthIn*.8);
     this.name = "Yellow Perch";
     this.populateSwimmingPattern();
   }
 
   generateLength(){
     let numRands = 9;
-    let average = 7;
-    let range = 4;
+    let average = 8;
+    let range = 8;
     let sumRand = 0;
     for(let i = 0; i < numRands; i++){
       sumRand += Math.random();

@@ -1,21 +1,22 @@
-// scalling
-let heightScale = window.innerHeight/10, widthScale = window.innerWidth/10
-
 // Configs
-let reelUiHoleDiameter = widthScale*1.2, reelUiHoleX = window.innerWidth*.2;
-let reelDiameter = widthScale/2, reelX = window.innerWidth*.8;
-let tensionHeight = 7*heightScale, tensionWith = widthScale/10;
+let reelUiHoleDiameter = widthScale*1.2, reelUiHoleX = window.innerWidth*.08;
+let reelX = window.innerWidth*.87;
+let tensionHeight = 7*heightScale, tensionWith = widthScale/10, tensionX = window.innerWidth*.95;
 let lineHeight = widthScale/30, lineGrabHeight = lineHeight*15;
-let tensionDecay = .5, tensionWeightScale = .2, maxTension = 100, hookSetRequirment = .15;
-let lineGrabSpeedAvgDecay = .95;
+let tensionDecay = .6, tensionWeightScale = .16, maxTension = 100, hookSetRequirment = 2;
+let lineGrabSpeedAvgDecay = .75;
+// how many times the reel rotates per moving the line from the hole to reel.(reel size adjustment)
+let reelRotationsPerLine = 6;
 
 // Data
-let lineTension = 50, isLineGrabbed = false;
-let oldLineGrabX = 100, lineGrabSpeedAvg = 0;
+// line grab is with mouse, hold is with space
+let lineTension = 50, isLineGrabbed = false, isLineHeld = false;
+let oldLineGrabX = 100, lineGrabSpeedAvg = 0, hookSetAnimationFrame = -1;
 
 // constants.
 let holeRightX = reelUiHoleX+reelUiHoleDiameter/2;
-let lineWidth = reelX - holeRightX;
+let lineWidth = reelX - holeRightX, lineTravel = lineWidth-lineGrabHeight;
+let reelDiameter = (lineTravel/reelRotationsPerLine)/Math.PI;
 
 
 function drawReelingIn(){
@@ -26,16 +27,17 @@ function drawReelingIn(){
     fill('#0c1e21');
     circle(reelUiHoleX,window.innerHeight/2, reelUiHoleDiameter);
 
-    drawTension();
     let newLineGrabX = drawReel();
+    drawHookSetAnimation();
+    drawTension();
 
     // Move line and update average
-    // Divide by width so screen size doesn't affect anything
-    let diff = (newLineGrabX - oldLineGrabX)/widthScale;
+    // Divide by lineTravel so screen size doesn't affect anything
+    // diff is in radians of the reel(so rotating is easier)
+    let diff = 2*Math.PI*reelRotationsPerLine*(newLineGrabX - oldLineGrabX)/lineTravel;
     oldLineGrabX = newLineGrabX;
-    if(isLineGrabbed){
-        // multiply by constant to sync up reel spin. 
-        tipUpReelingIn.lineLength = tipUpReelingIn.lineLength - diff*4.2;
+    if(isLineGrabbed && !isLineHeld){
+        tipUpReelingIn.lineLength = tipUpReelingIn.lineLength - diff;
     }else{
         diff = 0;
     }
@@ -44,10 +46,11 @@ function drawReelingIn(){
     // Check hook set
     if(lineGrabSpeedAvg > hookSetRequirment && !tipUpReelingIn.fishOn.isHooked){
         tipUpReelingIn.fishOn.trySetHook();
+        hookSetAnimationFrame = 25;
     }
 
     // Simulate fish swimming
-    if(!isLineGrabbed){
+    if(!isLineGrabbed && !isLineHeld){
         // if the line is not grabbed the fish swims normally.
         tipUpReelingIn.lineLength += tipUpReelingIn.fishOn.swim();
     }else{
@@ -65,12 +68,19 @@ function drawReelingIn(){
     if(!isMouseDown){
         isLineGrabbed = false;
     }
+    if(!isLineHeld && keysPressed.includes("Space")){
+        isLineHeld = true;
+        isLineGrabbed = false;
+    }
+    if(isLineHeld && !keysPressed.includes("Space")){
+        isLineHeld = false;
+    }
 }
 
 function drawTension(){
     rectMode(CENTER);
     fill('#98c4ca');
-    rect(window.innerWidth*.95, window.innerHeight/2, tensionWith, tensionHeight);
+    rect(tensionX, window.innerHeight/2, tensionWith, tensionHeight);
     
     rectMode(CORNER);
     let percentTension = lineTension/maxTension;
@@ -94,7 +104,7 @@ function drawReel(){
     stroke('#000000');
     strokeWeight(1);
     let lineGrabX = holeRightX+lineGrabHeight/2;
-    if(isLineGrabbed){
+    if(isLineGrabbed && !isLineHeld){
         fill('#bdb94c');
         lineGrabX = Math.min(Math.max(holeRightX+lineGrabHeight/2, mouseX), holeRightX+lineWidth-lineGrabHeight/2);
     }
@@ -121,6 +131,26 @@ function drawReel(){
     return lineGrabX;
 }
 
+function drawHookSetAnimation(){
+    if(hookSetAnimationFrame < 0){
+        return;
+    }
+    hookSetAnimationFrame--;
+    fill("#5b5bf4")
+    stroke("#c0fafe")
+    strokeWeight(widthScale/50)
+    let yOffset = (((25-hookSetAnimationFrame)/7)**2)*heightScale/25;
+    let xOffset = (25 - hookSetAnimationFrame)*.75
+    circle(tensionX - xOffset, window.innerHeight*.3+yOffset, widthScale/8);
+    circle(tensionX + xOffset, window.innerHeight*.32+yOffset, widthScale/8);
+    circle(tensionX - xOffset, window.innerHeight*.43+yOffset, widthScale/8);
+    circle(tensionX + xOffset, window.innerHeight*.39+yOffset, widthScale/8);
+    circle(tensionX - xOffset, window.innerHeight*.58+yOffset, widthScale/8);
+    circle(tensionX + xOffset, window.innerHeight*.62+yOffset, widthScale/8);
+    circle(tensionX - xOffset, window.innerHeight*.52+yOffset, widthScale/8);
+    circle(tensionX + xOffset, window.innerHeight*.54+yOffset, widthScale/8);
+}
+
 function checkDoneReelingIn(){
     if(tipUpReelingIn.lineLength < 0){
         isLineGrabbed = false;
@@ -139,6 +169,7 @@ function initReelIn(){
     isLineGrabbed = false;
     lineGrabSpeedAvg = 0;
     oldLineGrabX = holeRightX+lineGrabHeight/2;
+    hookSetAnimationFrame = -1;
 }
 
 function handleReelClick(){
@@ -149,25 +180,4 @@ function handleReelClick(){
      ){
         isLineGrabbed = true;
      }
-}
-
-function scaleColors(c1, c2, percent){
-    let c1r = parseInt(c1.replace('#', '').slice(0, 2), 16);
-    let c2r = parseInt(c2.replace('#', '').slice(0, 2), 16);
-    let c1g = parseInt(c1.replace('#', '').slice(2, 4), 16);
-    let c2g = parseInt(c2.replace('#', '').slice(2, 4), 16);
-    let c1b = parseInt(c1.replace('#', '').slice(4, 6), 16);
-    let c2b = parseInt(c2.replace('#', '').slice(4, 6), 16);
-    let rr = c1r-c2r;
-    let gr = c1g-c2g;
-    let br = c1b-c2b;
-    let ra = percent*rr;
-    let ga = percent*gr;
-    let ba = percent*br;
-    return '#' + [ra+c2r, ga+c2g, ba+c2b]
-    .map(x => Math.max(0, Math.min(255, Math.round(x)))
-      .toString(16)
-      .padStart(2, '0'))
-    .join('')
-    
 }

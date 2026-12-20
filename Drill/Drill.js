@@ -4,9 +4,10 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
-// Configs
-let handleOffset = .15, centerOffset = .10, drillGuideRadius = .10, numRotations = 5;
-let comMass = 10, comAngularInertia = .12, keneticMew = .05, angleMew = .7;
+// Configs     guid r = .1
+let handleOffset = 0.25, centerOffset = 0, drillGuideRadius = .1, numRotations = 5;
+let comMass = 1.4, comAngularInertia = .014, keneticMew = .9, angleMew = 25;
+let keyboardPower = 1.7;
 let timestep = .01;
 let iconOffset = .08;
 let clickGradient = {min: '#24c71e', max: '#8e0000'}, noClickGradient = {min: '#a3fea0', max: '#fbabab'}, maxDistance = .5;
@@ -110,7 +111,7 @@ export function finalizeDrilling(){
 
     if(drillRotationsRadians > 3.1415*2*numRotations){
         createHole();
-        TipUps.initTipUp();
+        holesBeingSetup = [{x: cameraThree.position.x, z: cameraThree.position.z, isScooped: false, tipUp: null, isBaited: false, wasPreviouslySetUp: false}];
     }
 }
 
@@ -168,7 +169,7 @@ export function moveDrill(){
     renderDrill(centerOfMass, mouse3D.x, mouse3D.z);
 
     if(drillRotationsRadians > 3.1415*2*numRotations){
-        gameState = "main"
+        gameState = "scooping";
     }
 }
 
@@ -207,6 +208,14 @@ function setCenterInput(){
     if(keysPressed.includes('KeyD')){
         centerMoveSide += 1;
     }
+    centerMoveForward *= keyboardPower;
+    centerMoveSide *= keyboardPower;
+
+    if(centerMoveForward != 0 && centerMoveSide != 0){
+        centerMoveForward /= Math.sqrt(2);
+        centerMoveSide /= Math.sqrt(2);
+    }
+
     centerForceAngle = cameraThree.rotation.y + Math.atan2(-centerMoveSide, centerMoveForward);
 }
 
@@ -234,6 +243,12 @@ function getHandleAcceleration(centerOfMass){
             x: (mouse3D.x - drillHandle.position.x)*mouseForceScale, 
             z: (mouse3D.z - drillHandle.position.z)*mouseForceScale
         };
+        // Max out force
+        let mouseForceMagnitude = sqrt(mouseForce.x**2 + mouseForce.z**2);
+        if(mouseForceMagnitude > maxDistance*mouseForceScale){
+            mouseForce.x = mouseForce.x*(maxDistance*mouseForceScale)/mouseForceMagnitude;
+            mouseForce.z = mouseForce.z*(maxDistance*mouseForceScale)/mouseForceMagnitude;
+        }
         
         accelerationMouse.x = mouseForce.x/centerOfMass.mass;
         accelerationMouse.z = mouseForce.z/centerOfMass.mass;
@@ -323,8 +338,8 @@ function renderDrill(centerOfMass, mouseX, mouseZ){
     drillCenterWindowCords = getPointWindowPosition(drillCenter.position.x, drillCenter.position.y, drillCenter.position.z);
 
 
-    centerForceIcon.position.x = drillCenter.position.x + iconOffset*(centerMoveSide*cos - centerMoveForward*sin);
-    centerForceIcon.position.z = drillCenter.position.z + iconOffset*(-centerMoveSide*sin - centerMoveForward*cos);
+    centerForceIcon.position.x = drillCenter.position.x + iconOffset*(centerMoveSide*cos/keyboardPower - centerMoveForward*sin/keyboardPower);
+    centerForceIcon.position.z = drillCenter.position.z + iconOffset*(-centerMoveSide*sin/keyboardPower - centerMoveForward*cos/keyboardPower);
     
     centerForceIcon.rotation.z = centerForceAngle;
 
@@ -351,27 +366,6 @@ function renderDrill(centerOfMass, mouseX, mouseZ){
         newColor = scaleColors(noClickGradient.max, noClickGradient.min, Math.min(1, hanleForceIconLength/maxDistance));
     }
     handleForceIcon.material.color.set(newColor);
-}
-
-function scaleColors(c1, c2, percent){
-    let c1r = parseInt(c1.replace('#', '').slice(0, 2), 16);
-    let c2r = parseInt(c2.replace('#', '').slice(0, 2), 16);
-    let c1g = parseInt(c1.replace('#', '').slice(2, 4), 16);
-    let c2g = parseInt(c2.replace('#', '').slice(2, 4), 16);
-    let c1b = parseInt(c1.replace('#', '').slice(4, 6), 16);
-    let c2b = parseInt(c2.replace('#', '').slice(4, 6), 16);
-    let rr = c1r-c2r;
-    let gr = c1g-c2g;
-    let br = c1b-c2b;
-    let ra = percent*rr;
-    let ga = percent*gr;
-    let ba = percent*br;
-    return '#' + [ra+c2r, ga+c2g, ba+c2b]
-    .map(x => Math.max(0, Math.min(255, Math.round(x)))
-      .toString(16)
-      .padStart(2, '0'))
-    .join('')
-    
 }
 
 function getPointWindowPosition(x, y, z){

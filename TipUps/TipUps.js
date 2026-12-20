@@ -4,16 +4,24 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 // configs
+let verStickSize = 1, supportStickLength = .6, stickThickness = .05, stickOffset = .01;
 let flagSpeed = .12, flagSize = .2;
 let tipUpInteractionDistance = .7, tipUpInteractionColor = '#ffff00', tipUpInteractionSize = .1;
+let setUpTipUpInteractionColor = '#ffff00', setUpTipUpInteractionSize = .06;
 
-export function initTipUp(x = null, z = null){
+export function initTipUp(x = null, z = null, y=-.97, centerStickRotation=0, endStickRotation=0, yRotation=0){
     let tipUp = {
         x: x, 
         z: z,
-        wireLength: .25,
-        lineLength: 30,
+        y: y,
+        centerStickRotation: centerStickRotation,
+        endStickRotation: endStickRotation,
         flagAngle: 3.14,
+        flagBase: verStickSize/2,
+        yRotation: yRotation,
+        wireLength: .45, // TODO move to config
+        // in radians of reel travel
+        lineLength: 5*(2*Math.PI),
         isTripped: false,
         geometry: null,
         biteIntervalId: null,
@@ -32,83 +40,126 @@ export function initTipUp(x = null, z = null){
     initTipUpBites(tipUp);
 }
 
+// TODO standardize endStickRotation and flagAngle
+export function initSetUpTipUp(x, z, y, centerStickRotation, endStickRotation, yRotation, flagRotation, flagBase, showGrabIconCenterStick, showGrabIconEndStick, showGrabIconFlag){
+    let tipUp = {
+        x: x, 
+        z: z,
+        y: y,
+        centerStickRotation: centerStickRotation,
+        endStickRotation: endStickRotation,
+        yRotation: yRotation,
+        flagAngle: flagRotation,
+        flagBase: flagBase,
+        wireLength: .45, // TODO move to config
+        // in radians of reel travel
+        lineLength: 5*(2*Math.PI),
+        geometry: null
+    };
+    let geometry = createTipUpGeometry(tipUp, showGrabIconCenterStick, showGrabIconEndStick, showGrabIconFlag);
+    tipUp.geometry = geometry;
+    moveFlag(tipUp, tipUp.flagAngle)
+    return tipUp;
+}
+
 // Just populates the scene and returns the geometry collection, does not modify tipUp.
-function createTipUpGeometry(tipUp){
+function createTipUpGeometry(tipUp, showGrabIconCenterStick = false, showGrabIconEndStick = false, showGrabIconFlag = false){
     // sticks
-    var stickMaterial = new THREE.MeshBasicMaterial( { color: 0x825b12 } );
+    var stickMaterial = new THREE.MeshBasicMaterial( { color: "#825b12" } );
+    var stickMaterialA = new THREE.MeshBasicMaterial( { color: "#61440e" } );
+    var stickMaterialB = new THREE.MeshBasicMaterial( { color: "#725010" } );
+    var icon = null;
 
-    var vertStickGeometry = new THREE.BoxGeometry( .05, 1, .05);
+    var zStickGeometry = new THREE.BoxGeometry( stickThickness, stickThickness, supportStickLength);
+    var zStick = new THREE.Mesh( zStickGeometry, stickMaterialB );
+    var endStick = new THREE.Group();
+    endStick.add(zStick);
+    if(showGrabIconEndStick){       
+        let iconGeometry = new THREE.SphereGeometry(setUpTipUpInteractionSize, 16, 16);
+        let interactionMaterial = new THREE.MeshBasicMaterial({ color: setUpTipUpInteractionColor,  });
+        icon = new THREE.Mesh( iconGeometry, interactionMaterial );
+        icon.position.z = supportStickLength/2;
+        endStick.add(icon);
+    }
+    endStick.position.x = stickThickness+stickOffset;
+    endStick.position.z = stickThickness+stickOffset;
+    endStick.position.y = stickThickness+stickOffset;
+    endStick.rotation.y = tipUp.endStickRotation;
+
+    var xStickGeometry = new THREE.BoxGeometry( supportStickLength, stickThickness, stickThickness);
+    var xStick = new THREE.Mesh( xStickGeometry, stickMaterialA );
+    var centerStick = new THREE.Group();
+    centerStick.add(xStick);
+    if(showGrabIconCenterStick){ 
+        let iconGeometry = new THREE.SphereGeometry(setUpTipUpInteractionSize, 16, 16);
+        let interactionMaterial = new THREE.MeshBasicMaterial({ color: setUpTipUpInteractionColor,  });
+        icon = new THREE.Mesh( iconGeometry, interactionMaterial );
+        icon.position.x = supportStickLength/2;
+        centerStick.add(icon);
+    }
+    centerStick.position.z = stickThickness+stickOffset;
+
+    var supportSticks = new THREE.Group();
+    supportSticks.add(centerStick);
+    supportSticks.add(endStick);
+    supportSticks.rotation.z = tipUp.centerStickRotation;
+  
+    var vertStickGeometry = new THREE.BoxGeometry( stickThickness, verStickSize, stickThickness);
     var vertStick = new THREE.Mesh( vertStickGeometry, stickMaterial );
-    positionStick(vertStick, tipUp);
-    scene.add( vertStick );
-
-    var xStickGeometry = new THREE.BoxGeometry( .6, .05, .05);
-    var xStick = new THREE.Mesh( xStickGeometry, stickMaterial );
-    positionStick(xStick, tipUp);
-    scene.add( xStick );
-
-    var zStickGeometry = new THREE.BoxGeometry( .05, .05, .6);
-    var zStick = new THREE.Mesh( zStickGeometry, stickMaterial );
-    positionStick(zStick, tipUp);
-    scene.add( zStick );
 
     // Flag. Possitions get set in moveFlag.
     var flagMaterial = new THREE.MeshBasicMaterial( { color: 0xff6a00, side: THREE.DoubleSide } );
     var flagGeometry = new THREE.PlaneGeometry(flagSize,flagSize);
     var flag = new THREE.Mesh( flagGeometry, flagMaterial );
-    scene.add( flag );
+    flag.position.x = flagSize/2;
+    flag.position.y = tipUp.wireLength-flagSize/2;
+    var wireFlag = new THREE.Group();
+    if(showGrabIconFlag){ 
+        let iconGeometry = new THREE.SphereGeometry(setUpTipUpInteractionSize, 16, 16);
+        let interactionMaterial = new THREE.MeshBasicMaterial({ color: setUpTipUpInteractionColor,  });
+        icon = new THREE.Mesh( iconGeometry, interactionMaterial );
+        icon.position.y = tipUp.wireLength;
+        wireFlag.add(icon);
+    }
 
     var wirePoints = [
         new THREE.Vector3(0,0,0),
-        new THREE.Vector3(0,0,0)
+        new THREE.Vector3(0,tipUp.wireLength,0)
     ];
     var wireGeometry = new LineGeometry();
     wireGeometry.setFromPoints( wirePoints );
-    var wireMaterial = new LineMaterial( { linewidth: .02, color: 0x6b6b6b, worldUnits: true } );
+    var wireMaterial = new LineMaterial( { linewidth: stickThickness*0.4, color: 0x6b6b6b, worldUnits: true } );
     var wire = new Line2( wireGeometry, wireMaterial );
-    scene.add( wire );
+
+    wireFlag.add(wire);
+    wireFlag.add(flag);
+    wireFlag.position.y = tipUp.flagBase;
+    wireFlag.rotation.z = tipUp.flagAngle;
+
+    var totalTipUp = new THREE.Group();
+    totalTipUp.add(vertStick);
+    totalTipUp.add(supportSticks);
+    totalTipUp.add(wireFlag);
+    totalTipUp.position.x = tipUp.x;
+    totalTipUp.position.y = tipUp.y;
+    totalTipUp.position.z = tipUp.z;
+    totalTipUp.rotation.y = tipUp.yRotation;
+    scene.add(totalTipUp);
 
     let geometry = {
-        vertStick: vertStick,
-        xStick: xStick,
-        zStick: zStick,
-        flag: flag,
-        wire: wire
+        total: totalTipUp,
+        flag: wireFlag,
+        wire: wire,
+        icon: icon,
+        supportSticks: supportSticks,
+        endStick: endStick
     };
 
     return geometry;
 }
 
-function positionStick(stick, tipUp){
-    stick.position.x = tipUp.x;
-    stick.position.z = tipUp.z;
-    stick.position.y = cameraThree.position.y-.97;
-}
-
 export function moveFlag(tipUp, flagAngle){
-    let topTipUp = {
-        x: tipUp.x,
-        y: tipUp.geometry.vertStick.position.y + tipUp.geometry.vertStick.geometry.parameters.height/2,
-        z: tipUp.z
-    };
-
-    // I am assuming the flag is a square. TODO update this
-    let legthFromCenterToCorner = Math.sqrt(2)*tipUp.geometry.flag.geometry.parameters.height/2
-    let xAdj = legthFromCenterToCorner*Math.sin(flagAngle - 0.785398);
-    let yAdj = legthFromCenterToCorner*Math.cos(flagAngle - 0.785398);
-
-    tipUp.geometry.flag.position.x = topTipUp.x + tipUp.wireLength*Math.sin(flagAngle) + xAdj;
-    tipUp.geometry.flag.position.y = topTipUp.y + tipUp.wireLength*Math.cos(flagAngle) + yAdj;
-    tipUp.geometry.flag.position.z = topTipUp.z;
-    tipUp.geometry.flag.rotation.z = -flagAngle;
-
-    var wirePoints = [
-        // Attach to the top of the tipup
-        new THREE.Vector3( topTipUp.x, topTipUp.y, topTipUp.z ),
-        // Attach to the flag
-        new THREE.Vector3( topTipUp.x + (tipUp.wireLength+tipUp.geometry.flag.geometry.parameters.height)*Math.sin(flagAngle), topTipUp.y + (tipUp.wireLength+tipUp.geometry.flag.geometry.parameters.height)*Math.cos(flagAngle), tipUp.geometry.flag.position.z )
-    ];
-    tipUp.geometry.wire.geometry.setFromPoints(wirePoints);
+    tipUp.geometry.flag.rotation.z = flagAngle;
 }
 
 export function renderTipUps(){
@@ -199,4 +250,28 @@ export function handleAllTipUpClicks(){
             handleTipUpClick(tipUp);
         }
     });
+}
+
+export function checkHolesBeingSetUp(){
+    if(holesBeingSetup.length == 0){
+        return;
+    }
+    let holeBeingSetup = holesBeingSetup[0];
+    if(holeBeingSetup.x != null && holeBeingSetup.z != null 
+        && holeBeingSetup.tipUp != null && holeBeingSetup.isBaited 
+        && holeBeingSetup.isScooped){
+        // check if this is an old tip up, if so we need to do a bunch of clean up.
+        if(holeBeingSetup.wasPreviouslySetUp){
+            reinitTipUp(holeBeingSetup.tipUp);
+            moveFlag(holeBeingSetup.tipUp, holeBeingSetup.tipUp.flagAngle);
+            holesBeingSetup.shift();
+            return;
+        }
+        initTipUp(holeBeingSetup.x, holeBeingSetup.z, -.97,
+            holeBeingSetup.tipUp.centerStickRotation, 
+            holeBeingSetup.tipUp.endStickRotation,
+            holeBeingSetup.tipUp.geometry.total.rotation.y
+        );
+        holesBeingSetup.shift();
+    }
 }

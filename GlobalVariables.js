@@ -6,6 +6,12 @@ let drillCenterWindowCords, drillRotationsRadians;
 
 let tipUps = [], tipUpReelingIn = null;
 
+let holesBeingSetup = [];
+
 let gameState = "main", oldGameState = "start";
 
-let fishSpeedScale = .03
+let fishSpeedScale = .025;
+
+let heightScale = window.innerHeight/10, widthScale = window.innerWidth/10;
+
+let perchImg, bassImg, rainbowTroutImg;

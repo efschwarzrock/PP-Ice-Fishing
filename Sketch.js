@@ -21,7 +21,7 @@ function init(){
     console.log(window.innerWidth + ", " + window.innerHeight);
 
     //TipUps.initTipUp(0,-20)
-    //TipUps.initTipUp(1,7)
+    TipUps.initTipUp(1,9)
     //TipUps.initTipUp(1,8)
     //TipUps.initTipUp(1,9)
     
@@ -38,27 +38,33 @@ function render() {
 
     if(gameState != oldGameState){
         GameStateLogic.handleChangeGameState();
+        handleChangeGameStateFive();
         oldGameState = gameState;
     }
     GameStateLogic.renderGameStateThree();
 
     TipUps.renderTipUps();
 
-    getPoint();
+    //getPoint();
 
     // Render the scene
     renderer.render(scene, cameraThree);
 
-    //if(keysPressed.includes('KeyV') && !tipUps[3].isTripped){
+    if(keysPressed.includes('KeyV') && !tipUps[0].isTripped){
+        //console.log(tipUps)
         //tipUps[0].isTripped = true;
         //tipUps[1].isTripped = true;
         //tipUps[2].isTripped = true;
         //tipUps[3].isTripped = true;
-        //tipUps[0].fish = new Bass();
-        //tipUps[1].fish = new Bass();
-        //tipUps[2].fish = new Bass();
+        //tipUps[0].fishOn = new Perch();
+        //tipUps[1].fishOn = new Bass();
+        //tipUps[2].fishOn = new Bass();
         //tipUps[3].fishOn = new Trout();
-    //}
+    }
+
+    if(keysPressed.includes('KeyR')){
+        //gameState = "scooping";
+    }
 }
 
 // TODO test Method

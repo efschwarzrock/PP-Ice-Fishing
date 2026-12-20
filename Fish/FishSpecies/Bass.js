@@ -5,15 +5,15 @@ class Bass extends BaseFish {
   constructor() {
     super();
     this.lengthIn = this.generateLength();
-    this.weightOz = Math.floor(((Math.random()/2)-0.25)*this.lengthIn + this.lengthIn);
+    this.weightOz = Math.floor(((Math.random())-0.5)*this.lengthIn + this.lengthIn);
     this.name = "Bass";
     this.populateSwimmingPattern();
   }
 
   generateLength(){
-    let numRands = 7;
+    let numRands = 5;
     let average = 14;
-    let range = 8;
+    let range = 16;
     let sumRand = 0;
     for(let i = 0; i < numRands; i++){
       sumRand += Math.random();
@@ -47,12 +47,13 @@ class Bass extends BaseFish {
   handleSuccessfulHookSet(){
     let runSpeed = Bass.#baseRunSpeed*(Math.random()*.2 - .1) + Bass.#baseRunSpeed;
     let runLength = Math.random()*this.weightOz/2;
-    //pull hard
+    
     this.swimmingPattern = [
+      //pull hard
       new SwimSection(runSpeed, runLength, 1, this.lastSwimCall),
+      //ease up
       new SwimSection(runSpeed/4, 20, 1)
     ];
-    //ease up
   }
 
   handleEndOfSections(){

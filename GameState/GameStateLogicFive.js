@@ -28,5 +28,34 @@ function renderGameStateFive(){
         case "fishCaught":
             drawFishCaughtPlaque();
             break;
+        case "hookMinnow":
+            drawMinnowHooking();
+            drawSettingsIcon(false);
+            drawHookingInstructions();
+            break;
+        case "setUpTipUp":
+            drawSettingsIcon(false);
+            break;
+        case "scooping":
+            drawScooping();
+            drawSettingsIcon(false);
+            drawHookingInstructions();
+            break;
+    }
+}
+
+function handleChangeGameStateFive(){
+    switch(oldGameState){
+        case "fishCaught":
+            finalizeFishCaughtPlaque();
+            break;
+    }
+    switch(gameState){
+        case "hookMinnow":
+            initMinnowHooking();
+            break;
+        case "scooping":
+            initScooping();
+            break;
     }
 }
