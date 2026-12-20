@@ -21,7 +21,7 @@ function init(){
     console.log(window.innerWidth + ", " + window.innerHeight);
 
     //TipUps.initTipUp(0,-20)
-    TipUps.initTipUp(1,9)
+    //TipUps.initTipUp(1,9)
     //TipUps.initTipUp(1,8)
     //TipUps.initTipUp(1,9)
     
